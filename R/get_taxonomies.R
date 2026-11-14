@@ -284,3 +284,82 @@ correct_taxon_ids <- function(spp_list, query_field = "scientific_name",
   return(spp_list)
 }
 
+
+
+
+
+# Vector of GBIF taxon IDs
+
+# Function to retrieve hierarchy + synonyms for one ID
+get_taxonomy_synonyms <- function(spp_list, query_field = 'taxon_id') {
+  # load('data/sp_list_ex.rda')
+  # spp_list = psoSppEvals::get_taxonomies(sp_list_ex[1:20, ],
+  #                                        authorship = FALSE) |>
+  #   dplyr::select(taxon_id, common_name, scientific_name)
+  
+  vars = c("taxon_id", "rank", "vernacular_name", "canonical_name", 
+           "authorship", "synonyms", "kingdom", "phylum", "class", "order", 
+           "family", "genus", "species", "subspecies", "variety", "form")
+  
+  taxon_ids = spp_list |> dplyr::pull(query_field) |> unique()
+  
+  message("Pulling synonyms from the GBIG Backbone Taxonomy")
+  synonyms = lapply(taxon_ids, function(t_id){
+    # t_id = taxon_ids[1]
+    tryCatch({
+      synonyms_info = rgbif::name_usage(key = t_id, data = "synonyms") |> 
+        suppressWarnings()
+      if (!is.null(synonyms_info$data)) {
+        s = synonyms_info$data |> dplyr::mutate(taxon_id =  t_id)
+      }
+    })
+  }) |>
+    dplyr::bind_rows() |> 
+    dplyr::mutate(authorship = gsub("\\(", "", authorship), 
+                  authorship = gsub("\\)", "", authorship)) |> 
+    dplyr::rename('vernacular_name' = vernacularName, 
+                  'canonical_name' = canonicalName) |> #colnames()
+    dplyr::select(dplyr::any_of(vars))
+  
+  synonyms_summary = synonyms |> 
+    dplyr::summarise('synonyms' = dplyr::n(), .by = 'taxon_id')
+    
+  message("Pulling taxonomic heirarchies from the GBIG Backbone Taxonomy")
+  heirarchy = lapply(taxon_ids, function(t_id){
+    # t_id = taxon_ids[1]
+    tryCatch({
+      taxonomy_info = taxize::gbif_name_usage(key = t_id, data = 'all')
+       
+      # taxonomy_info = rgbif::name_usage(key = t_id, data = "all") |> 
+      #   suppressWarnings()
+      
+      if (!is.null(taxonomy_info$data)) {
+        taxonomy_info |> dplyr::bind_cols() |> dplyr::mutate(taxon_id = t_id) |> 
+          suppressMessages()
+        
+        # h = taxonomy_info$data |> dplyr::mutate(taxon_id = t_id)
+      }
+    })
+  }) |>
+    dplyr::bind_rows() |> 
+    dplyr::left_join(synonyms_summary, by = 'taxon_id') |> 
+    dplyr::mutate(authorship = gsub("\\(", "", authorship),
+                  authorship = gsub("\\)", "", authorship), 
+                  synonyms = ifelse(is.na(synonyms), 0, synonyms)) |>
+    dplyr::rename('vernacular_name' = vernacularName, 
+                  'canonical_name' = canonicalName) |> 
+    dplyr::select(dplyr::any_of(vars))
+  taxonomy = dplyr::left_join(spp_list, heirarchy) |> suppressMessages()
+  
+  return(tibble::lst(species_list = taxonomy, synonyms))
+}
+
+# Apply function to each taxon ID
+taxonomy_results <- lapply(taxon_ids, get_taxonomy_and_synonyms)
+
+# Optional: combine hierarchies into one data frame
+hierarchy_df <- do.call(dplyr::bind_rows, 
+                        lapply(taxonomy_results, function(x) x$hierarchy))
+
+do.call(dplyr::bind_rows, 
+        lapply(taxonomy_results, function(x) x$synonyms))

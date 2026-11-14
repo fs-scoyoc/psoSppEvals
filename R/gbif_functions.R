@@ -1,68 +1,10 @@
 # Functions in this script:
-# -   build_gbif_spatial_data()
 # -   get_gbif_data()
 # -   get_gbif_occ_data()
+# -   build_gbif_spatial_data()
 # -   build_gbif_spp()
 # -   wkt_string()
 # -   gbif_spatial()
-
-
-#' Subset eligible species from GBIF data and reduce variables.
-#'
-#' @param gbif_data Spatial GBIF data from [get_gbif_data()].
-#' @param spp_list Species list that includes taxon ID from [get_taxonomies()].
-#'                     This is the list that is used to subset the spatial data.
-#'
-#' @return An [sf] object.
-#'
-#' @seealso [get_gbif_data()], [build_gbif_spp()], [get_taxonomies()]
-#'
-#' @export
-#'
-#' @examples
-#' \dontrun{
-#' library("psoSppEvals")
-#'
-#' # Project directory path
-#' t_path <- file.path("T:/path/to/project/directory/data")
-#'
-#' # Pull data from existing GBIF query
-#' gbif_dat <- get_gbif_data(gbif_key = '9999999-999999999999999', 
-#'                           t_path = t_path)
-#' # Summarize species
-#' gbif_list <- build_gbif_spp(gbif_dat)
-#' # Subset data
-#' birds <- dplyr::filter(gbif_list, class == "Aves")
-#' # Subset spatial data
-#' gbif_birds <- build_gbif_spatial_data(gbif_dat, birds)
-#' }
-build_gbif_spatial_data <- function(gbif_data, spp_list) {
-  # Variable names to reduce data frame
-  var_names <- c(
-    "taxon_id", "gbifID", "occurrenceID", "scientificName",
-    "acceptedScientificName", "verbatimScientificName", "vernacularName",
-    "basisOfRecord", "eventDate", "parsed_date", 
-    "countryCode", "stateProvince", "county", "locality", "verticalDatum",
-    "coordinateUncertaintyInMeters", "coordinatePrecision",
-    "georeferencedBy", "georeferencedDate", "georeferenceProtocol",
-    "georeferenceSources", "georeferenceRemarks",
-    "publisher", "institutionCode", "collectionCode", "datasetName",
-    "gbif_occ_url",
-    "taxonRank", "kingdom", "phylum", "class", "order", "family", "genus", 
-    "specificEpithet", "infraspecificEpithet"
-  )
-
-  # Filter GBIF Data
-  eligible_gbif <- gbif_data |>
-    # dplyr::mutate(taxon_id = acceptedTaxonKey) |>
-    dplyr::filter(taxon_id %in% spp_list$taxon_id) |>
-    dplyr::mutate(gbif_occ_url = paste0("https://www.gbif.org/occurrence/",
-                                        as.character(gbifID/1))) |>
-    dplyr::select(dplyr::any_of(var_names))
-
-  # Return final data frame
-  return(eligible_gbif)
-}
 
 
 #' Get GBIF occurrence records for an area of analysis
@@ -292,6 +234,64 @@ get_gbif_occ_data <- function(spp_list, crs = "EPSG:4326", spatial = TRUE,
   if(correct) occ = psoSppEvals::correct_taxon_ids(occ) 
   
   return(occ)
+}
+
+
+#' Subset eligible species from GBIF data and reduce variables.
+#'
+#' @param gbif_data Spatial GBIF data from [get_gbif_data()].
+#' @param spp_list Species list that includes taxon ID from [get_taxonomies()].
+#'                     This is the list that is used to subset the spatial data.
+#'
+#' @return An [sf] object.
+#'
+#' @seealso [get_gbif_data()], [build_gbif_spp()], [get_taxonomies()]
+#'
+#' @export
+#'
+#' @examples
+#' \dontrun{
+#' library("psoSppEvals")
+#'
+#' # Project directory path
+#' t_path <- file.path("T:/path/to/project/directory/data")
+#'
+#' # Pull data from existing GBIF query
+#' gbif_dat <- get_gbif_data(gbif_key = '9999999-999999999999999', 
+#'                           t_path = t_path)
+#' # Summarize species
+#' gbif_list <- build_gbif_spp(gbif_dat)
+#' # Subset data
+#' birds <- dplyr::filter(gbif_list, class == "Aves")
+#' # Subset spatial data
+#' gbif_birds <- build_gbif_spatial_data(gbif_dat, birds)
+#' }
+build_gbif_spatial_data <- function(gbif_data, spp_list) {
+  # Variable names to reduce data frame
+  var_names <- c(
+    "taxon_id", "gbifID", "occurrenceID", "scientificName",
+    "acceptedScientificName", "verbatimScientificName", "vernacularName",
+    "basisOfRecord", "eventDate", "parsed_date", 
+    "countryCode", "stateProvince", "county", "locality", "verticalDatum",
+    "coordinateUncertaintyInMeters", "coordinatePrecision",
+    "georeferencedBy", "georeferencedDate", "georeferenceProtocol",
+    "georeferenceSources", "georeferenceRemarks",
+    "publisher", "institutionCode", "collectionCode", "datasetName",
+    "gbif_occ_url",
+    "taxonRank", "kingdom", "phylum", "class", "order", "family", "genus", 
+    "specificEpithet", "infraspecificEpithet"
+  )
+  
+  # Filter GBIF Data
+  eligible_gbif <- gbif_data |>
+    # dplyr::mutate(taxon_id = acceptedTaxonKey) |>
+    dplyr::filter(taxon_id %in% spp_list$taxon_id) |>
+    dplyr::mutate(gbif_occ_url = paste0("https://www.gbif.org/occurrence/",
+                                        as.character(gbifID/1))) |>
+    dplyr::select(dplyr::any_of(var_names))
+  
+  # Return final data frame
+  return(eligible_gbif)
 }
 
 
