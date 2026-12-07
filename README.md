@@ -2,12 +2,12 @@
 
 ## Overview
 
-Welcome to the Planning Service Organization (PSO; USDA Forest Service) Species Evaluation R package. This package is in development by PSO staff to standardize species data and produce template species evaluation documents as part of the [Species of Conservation Concern (SCC)](https://www.fs.usda.gov/naturalresources/programs/scc.shtml) process of land management plan revision. This package hosts several utilities that standardize species observation data from repositories like the Global Biodiversity Information Facility (GBIF; <https://www.gbif.org/>) and SEINet <https://swbiodiversity.org/seinet/index.php>), query species range data from eBird <https://science.ebird.org/en/status-and-trends>) and the Botanical Information and Ecological Network (<https://bien.nceas.ucsb.edu/bien/>), and produces template species evaluation documents in Microsoft Word format using a `Quarto` scrip.
+Welcome to the Planning Service Organization (PSO; USDA Forest Service) Species Evaluation R package. This package is in development by PSO staff. This package standardizes species data and produces template species evaluation documents as part of the Forest Service [Species of Conservation Concern (SCC)](https://www.fs.usda.gov/naturalresources/programs/scc.shtml) process of land management plan revision. This package hosts several utilities that standardize species observation data from repositories like the Global Biodiversity Information Facility (GBIF; <https://www.gbif.org/>) and SEINet <https://swbiodiversity.org/seinet/index.php>), queries species range data from eBird <https://science.ebird.org/en/status-and-trends>) and the Botanical Information and Ecological Network (<https://bien.nceas.ucsb.edu/bien/>), and produces template species evaluation documents in Microsoft Word format using `Quarto`.
 
 **Notes:**
 
 1.  Some functions access publicly available data sources like GBIF, eBird, and BIEN. Other functions access data on internal Forest Service servers and will not work unless you are on the Forest Service network with the servers mapped to your computer. We have tired to note which functions access Forest Service servers in the man pages. Please let us know if we missed anything by submitting an [Issue](https://github.com/fs-scoyoc/mpsgSE/issues).
-2.  I am moving the spatial functions `clip_fc()`, `read_edw_lyr()`, and `read_fc()` to the `psoGIStools` package. The functions included in this package will no longer be maintained and will eventually be removed.
+2.  The spatial functions `clip_fc()`, `read_edw_lyr()`, and `read_fc()` have been moved to the `psoGIStools` package.
 
 **Authors:** [Matt Van Scoyoc](https://github.com/fs-scoyoc) and [Michael Schmidt](https://github.com/fs-mschmidty)
 
@@ -66,8 +66,6 @@ remotes::install_github("fs-scoyoc/psoSppEvals")
 
 -   `build_seinet_spp`: Summarize SEINet data by species.
 
--   `clip_fc`: Deprecated. Use the `psoGIStools` package moving forward. Clip an `sf` object to polygon.
-
 -   `combine_natureserve_data`: Combine NatureServe data from `get_ns_state_list()`.
 
 -   `combine_ns_habs`: Combine two NatureServe habitat data frames from `get_ns_habitat()`.
@@ -124,6 +122,8 @@ remotes::install_github("fs-scoyoc/psoSppEvals")
 
 -   `get_taxonomies`: Query taxon ID and taxonomic information from the GBIF backbone taxonomies database.
 
+-   `get_taxonomies_synonyms`: Query taxon ID, taxonomic information, and taxonomic synonyms from the GBIF backbone taxonomies database.
+
 -   `list_regions`: List Forest Service regions used in `get_rfss_list()`.
 
 -   `ns_ranks`: **Deprecated**. Generate a species list with NatureServe global and state conservation rankings.
@@ -131,10 +131,6 @@ remotes::install_github("fs-scoyoc/psoSppEvals")
 -   `pull_edw_bio_data`: Pull species data from the Forest Service Enterprise Data Warehouse (EDW).
 
 -   `pull_landfire`: Pull LANDFIRE data for an area of interest using the `rlandfire` package.
-
--   `read_edw_lyr`: Deprecated. Use the `psoGIStools` package moving forward. Read spatial data from Forest Service ArcGIS REST Services into R.
-
--   `read_fc`: Deprecated. Use the `psoGIStools` package moving forward. Read feature class from a geodatabase into R.
 
 -   `set_up_directories`: Create directories for automated evaluations.
 

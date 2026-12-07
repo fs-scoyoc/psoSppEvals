@@ -4,20 +4,15 @@
 \alias{get_taxonomies}
 \title{Get Taxonomies from GBIF}
 \usage{
-get_taxonomies(
-  spp_list,
-  query_field = "scientific_name",
-  authorship = TRUE,
-  correct = TRUE
-)
+get_taxonomies(spp_list, query_field = "scientific_name", correct = TRUE)
 }
 \arguments{
 \item{spp_list}{A data frame containing valid scientific species names.}
 
-\item{query_field}{The name of the variable with valid scientific names.}
-
-\item{authorship}{Logical. If TRUE, Authorship is queried from GBIF. Default
-is TRUE.}
+\item{query_field}{The name of the variable with valid scientific names or
+taxonomic ID's. The taxon ID variable must be labeled \emph{taxon_id} and be
+valid GBIF taxon ID's from this function. Scientific name variables can
+be labeled anything. Default is \emph{scientific_name}.}
 
 \item{correct}{Logical. If TRUE, \code{correct_taxon_ids()} is used to correct
 known issues with taxon ID's and scientific names. If FALSE, no
@@ -28,14 +23,22 @@ A \code{\link[tibble:tibble]{tibble::tibble()}}
 }
 \description{
 This function adds taxonomy information from GBIF to any data frame that has
-valid scientific names and returns a tibble. \code{taxon_id} is the GBIF
-ID for the given scientific name and full taxonomy from the GBIF backbone
-taxonomies database. \code{gbif_taxonID} is ID number of the accepted taxonomy
-from the GBIF backbone.
+valid scientific names and returns a tibble. The \code{taxon_id} variable is
+the GBIF taxon ID for the given scientific name that is linked to
+synonyms and the full taxonomy from the GBIF backbone taxonomies
+database.
 }
 \examples{
 library(psoSppEvals)
-spp_list <- get_taxonomies(sp_list_ex)
+
+# Read example species data into R
+data(sp_list_ex)
+
+# Pull taxonomies using scientific name
+spp_tax1 <- get_taxonomies(sp_list_ex, query_field = "scientific_name")
+
+# Pull taxonomies using taxon ID
+spp_tax2 <- get_taxonomies(spp_tax1[, 1:3], query_field = "taxon_id")
 }
 \seealso{
 \code{\link[=correct_taxon_ids]{correct_taxon_ids()}}

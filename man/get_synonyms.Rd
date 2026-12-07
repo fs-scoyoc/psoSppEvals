@@ -19,6 +19,10 @@ not be queried).
 }
 \examples{
 library(psoSppEvals)
-spp_data <- sp_list_ex |> get_taxonomies('scientific_name', correct = TRUE)
-get_synonyms(spp_data)
+
+# Assign taxon IDs to species
+spp_data <- sp_list_ex |> get_taxonomies('scientific_name')
+
+# Pull synonyms
+synonyms <- get_synonyms(spp_data)
 }

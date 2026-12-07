@@ -21,8 +21,19 @@ devtools::check() # Check for package errors
 
 devtools::load_all() # load package in development mode
 
-sp_l <- get_taxonomies(sp_list_ex)
-sp_s <- get_synonyms(sp_l)
+
+# TESTING
+data(sp_list_ex)
+# Pull taxonomies using scientific name
+spp_tax1 <- get_taxonomies(sp_list_ex, query_field = "scientific_name")
+# Pull taxonomies using taxon ID
+spp_tax2 <- get_taxonomies(spp_tax1[, 1:3], query_field = "taxon_id")
+# Pull taxonomies and synonyms using scientific name
+synonym_lst1 <- get_taxonomies_synonyms(sp_list_ex, 
+                                          query_field = "scientific_name")
+# Pull taxonomies and synonyms using taxon ID
+synonym_lst2 <- get_taxonomies_synonyms(spp_tax1[, 1:3], 
+                                        query_field = 'taxon_id')
 
 devtools::install() # manually test
 

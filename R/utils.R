@@ -1,7 +1,6 @@
 # title: "Utilities"
-# 
 
-# List global varaiables
+# List global variables
 utils::globalVariables(
   c("taxon_id", "gbifID", "scientific_name", "parsed_year", "occurrenceID", 
     "nObs", "year", "minYear", "maxYear", "occID", "kingdom", "phylum", "class", 
@@ -30,7 +29,52 @@ utils::globalVariables(
     "continent_name", "taxonID", "sn_base", "cn", "file_name", "subfoder_path", 
     "full_path", "crs", "unit_name", "subfolder_path", "output_file", 
     "states", "dir_path", "unit_code", "product", "accepted_scientific_name", 
-    "key", "authorship")
+    "key", "authorship", "vernacularName", "canonicalName", "syns")
   )
+
+
+# GBIF variables
+std_vars <- c("source", "taxon_id", "gbif_taxonID")
+name_vars <- c("vernacular_name", "vernacularName", "canonical_name", 
+               "canonicalName", "authorship", "taxon_rank", "taxonRank", "rank", 
+               "duplicated_taxon", "synonyms")
+tax_heir_vars <- c("kingdom", "phylum", "class", "order", "family", "genus", 
+                   "species", "specificEpithet", "infraspecificEpithet")
+taxonomy_vars <- c(name_vars, tax_heir_vars, "subspecies", "variety", "form")
+record_vars <- c("gbifID", "occurrenceID", "eventDate", "parsed_date", 
+                 "coordinateUncertaintyInMeters", "coordinatePrecision", 
+                 "geometry")
+dataset_vars <- c("basisOfRecord", "publisher", "institutionID", 
+                  "institutionCode", "collectionCode", "datasetName", 
+                  "gbif_occ_url")
+extra_locality_vars <- c("countryCode", "stateProvince", "county", "locality", 
+                         "verticalDatum","georeferencedBy", "georeferencedDate", 
+                         "georeferenceProtocol", "georeferenceSources", 
+                         "georeferenceRemarks")
+
+
+clean_spp_name <- function(spp_field){
+  spp_field |> stringr::str_replace("[\r\n]", " ") |> 
+    stringr::str_replace("[\r\n]", "") |> stringr::str_replace("  ", " ") |>
+    # stringr::str_replace("[^A-Za-z0-9 ]", "") |> 
+    stringr::str_to_sentence()
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
