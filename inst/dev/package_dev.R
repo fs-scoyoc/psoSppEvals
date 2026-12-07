@@ -24,16 +24,19 @@ devtools::load_all() # load package in development mode
 
 # TESTING
 data(sp_list_ex)
-# Pull taxonomies using scientific name
-spp_tax1 <- get_taxonomies(sp_list_ex, query_field = "scientific_name")
+
 # Pull taxonomies using taxon ID
-spp_tax2 <- get_taxonomies(spp_tax1[, 1:3], query_field = "taxon_id")
+spp_list <- get_taxon_ids(sp_list_ex)
+spp_tax1 <- get_taxonomies(spp_list, query_field = "taxon_id")
+# Pull taxonomies using scientific name
+spp_tax2 <- get_taxonomies(sp_list_ex, query_field = "scientific_name")
+
 # Pull taxonomies and synonyms using scientific name
-synonym_lst1 <- get_taxonomies_synonyms(sp_list_ex, 
-                                          query_field = "scientific_name")
+synonyms_1 <- get_taxonomies_synonyms(sp_list_ex,
+                                      query_field = "scientific_name")
 # Pull taxonomies and synonyms using taxon ID
-synonym_lst2 <- get_taxonomies_synonyms(spp_tax1[, 1:3], 
-                                        query_field = 'taxon_id')
+synonyms_2 <- get_taxonomies_synonyms(spp_list = spp_list,
+                                      query_field = 'taxon_id')
 
 devtools::install() # manually test
 

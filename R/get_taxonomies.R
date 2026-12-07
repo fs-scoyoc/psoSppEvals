@@ -1,17 +1,89 @@
 # Functions in this script:
+# -   get_taxon_ids()
 # -   get_taxonomies()
 # -   get_synonyms()
 # -   get_taxonomies_synonyms()
 # -   correct_taxon_ids()
 
 
+#' Assign taxon ID's to scientific names
+#' 
+#' This function assigns taxon ID's to scientific names using the GBIF taxonomic
+#'     backbone database. The `taxon_id` variable is the GBIF taxon ID for the 
+#'     given scientific name that is linked to synonyms and the full taxonomy 
+#'     from the GBIF backbone taxonomies database. The taxon ID allows multiple 
+#'     data sets with varying vintages of taxonomic synonyms to be joined at the 
+#'     current species level.
+#'
+#' @param spp_list A data frame containing valid scientific species names.
+#' @param query_field The name of the variable with valid scientific names or 
+#'     taxonomic ID's. Default is *scientific_name*.
+#' @param correct Logical. If TRUE, `correct_taxon_ids()` is used to correct 
+#'     known issues with taxon ID's and scientific names. If FALSE, no 
+#'     corrections are made to the output. Default is TRUE.
+#'
+#' @returns A [tibble::tibble()] of the input data frame with the taxon ID 
+#'     appended to the left of the data frame.
+#' @seealso [taxize::get_gbifid()]
+#' 
+#' @export
+#'
+#' @examples
+#' library('psoSppEvals')
+#' 
+#' library(psoSppEvals)
+#' 
+#' # Read example species data into R
+#' data(sp_list_ex)
+#' 
+#' # Pull taxon IDs
+#' spp_list = get_taxon_ids(sp_list_ex)
+#' 
+get_taxon_ids <- function(spp_list, query_field = "scientific_name", 
+                          correct = TRUE){
+  # spp_list = psoSppEvals::sp_list_ex
+  # query_field = 'scientific_name'; correct = TRUE
+  
+  #-- Get list of distinct species
+  distinct_sp = spp_list |>
+    dplyr::select(dplyr::any_of(query_field)) |>
+    dplyr::distinct()
+  # Clean Names
+  distinct_sp$clean_name = dplyr::pull(distinct_sp, query_field) |> 
+    clean_spp_name()
+  # Get Taxon ID's
+  distinct_sp$taxon_id <- taxize::get_gbifid(
+    distinct_sp$clean_name, ask = FALSE, rows = 1, messages = FALSE
+  ) |> 
+    as.character()
+  
+  #-- Optional: Correct Scientific Names with known Errors
+  if(correct) {
+    # Read corrected names data frame
+    cns = psoSppEvals::name_corrections
+    # Match scientific names
+    mns = match(distinct_sp$clean_name, cns$errored_name)
+    # Correct scientific names
+    distinct_sp$clean_name[!is.na(mns)] = cns$corrected_name[mns[!is.na(mns)]]
+    # Correct taxon_ids
+    distinct_sp$taxon_id[!is.na(mns)] = cns$taxon_id[mns[!is.na(mns)]]
+  }
+  
+  #-- Assemble data and return
+  dat = dplyr::left_join(spp_list, distinct_sp, by = query_field,
+                         relationship = 'many-to-many') |> 
+    dplyr::select(taxon_id, colnames(spp_list))
+  return(dat)
+}
+
+
 #' Get Taxonomies from GBIF
 #'
 #' This function adds taxonomy information from GBIF to any data frame that has
-#'     valid scientific names and returns a tibble. The `taxon_id` variable is 
-#'     the GBIF taxon ID for the given scientific name that is linked to 
-#'     synonyms and the full taxonomy from the GBIF backbone taxonomies 
-#'     database.
+#'     valid scientific names. If a `taxon_id` variable is not present, this 
+#'     function pull the GBIF taxon ID for a given scientific name from the GBIF 
+#'     backbone taxonomies database, then pulls the taxonomic hierarchies for 
+#'     each species.
 #'
 #' @param spp_list A data frame containing valid scientific species names.
 #' @param query_field The name of the variable with valid scientific names or 
@@ -23,7 +95,8 @@
 #'     corrections are made to the output. Default is TRUE.
 #'
 #' @returns A [tibble::tibble()]
-#' @seealso [correct_taxon_ids()]
+#' @seealso [get_taxon_ids()], [taxize::classification()], 
+#'     [taxize::gbif_name_usage()], [correct_taxon_ids()]
 #' @export
 #'
 #' @examples
@@ -36,48 +109,25 @@
 #' spp_tax1 <- get_taxonomies(sp_list_ex, query_field = "scientific_name")
 #' 
 #' # Pull taxonomies using taxon ID
-#' spp_tax2 <- get_taxonomies(spp_tax1[, 1:3], query_field = "taxon_id")
+#' spp_list <- get_taxon_ids(sp_list_ex)
+#' spp_tax2 <- get_taxonomies(spp_list, query_field = "taxon_id")
 get_taxonomies <- function(spp_list, query_field = "scientific_name", 
                            correct = TRUE) {
-  # load('data/sp_list_ex.rda')
-  # spp_list = sp_list_ex
+
+  # spp_list = psoSppEvals::sp_list_ex
   # query_field = 'scientific_name'; correct = TRUE
-  # spp_list = spp_taxonomies[, 1:3]
-  # query_field = 'taxon_id'; correct = TRUE
+  # spp_list = spp_tax1[, 1:3]; query_field = 'taxon_id'; correct = TRUE
   
   var_order = c("taxon_id", taxonomy_vars)
   
   if (query_field == 'taxon_id') {
-    taxon_ids = spp_list |> dplyr::pull(query_field) |> unique()
+    sp_l = spp_list
+    taxon_ids = unique(spp_list$taxon_id)
   } else {
-    # Get list of distinct species.
-    d_sp = spp_list |>
-      dplyr::select(dplyr::any_of(query_field)) |>
-      dplyr::distinct()
-    # Clean text
-    d_sp$clean_name = dplyr::pull(d_sp, query_field) |> clean_spp_name()
-    # Get Taxon ID's
     message("Assigning taxon IDs")
-    d_sp$taxon_id <- taxize::get_gbifid(
-      d_sp$clean_name, ask = FALSE, rows = 1, messages = FALSE
-    ) |> as.character()
-    
-    # Correct Scientific Names with known Errors
-    if(correct) {
-      # Read corrected names data frame
-      cns = psoSppEvals::name_corrections
-      # Match scientific names
-      mns = match(d_sp$clean_name, cns$errored_name)
-      # Correct scientific names
-      d_sp$clean_name[!is.na(mns)] = cns$corrected_name[mns[!is.na(mns)]]
-      # Correct taxon_ids
-      d_sp$taxon_id[!is.na(mns)] = cns$taxon_id[mns[!is.na(mns)]]
-    }
-    
-    spp_list = dplyr::left_join(spp_list, d_sp, by = query_field, 
-                                relationship = 'many-to-many') |> 
-      dplyr::select(taxon_id, colnames(spp_list))
-    taxon_ids = d_sp |> dplyr::pull(taxon_id) |> unique()
+    sp_l = get_taxon_ids(spp_list = spp_list, query_field = query_field, 
+                             correct = correct)
+    taxon_ids = unique(sp_l$taxon_id)
   }
   
   #-- Build taxonomic heirarchy data set
@@ -112,14 +162,14 @@ get_taxonomies <- function(spp_list, query_field = "scientific_name",
     suppressWarnings()
   
   #-- Assemble final data set
-  dat = dplyr::left_join(spp_list, heirarchy, by = 'taxon_id', 
+  dat = dplyr::left_join(sp_l, heirarchy, by = 'taxon_id', 
                          relationship = 'many-to-many') |> 
     dplyr::mutate(
       duplicated_taxon = ifelse(duplicated(taxon_id) |
                                   duplicated(taxon_id, fromLast = TRUE),
                                 "Yes", "No")
     ) |>
-    dplyr::select(dplyr::any_of(c(colnames(spp_list), var_order)))
+    dplyr::select(dplyr::any_of(c(colnames(sp_l), var_order)))
   
   # Return Data
   return(dat)
@@ -132,9 +182,11 @@ get_taxonomies <- function(spp_list, query_field = "scientific_name",
 #'     return synonyms for unique taxon ID's (i.e., duplicated taxon ID's will
 #'     not be queried).
 #'
-#' @param spp_list Species list with taxon ID's from `get_taxonomies()`.
+#' @param spp_list Species list with taxon ID's from `get_taxon_ids()`.
 #'
 #' @returns A [tibble::tibble()]
+#' @seealso [get_taxon_ids()], [rgbif::name_usage()]
+#' 
 #' @export
 #'
 #' @examples
@@ -146,17 +198,7 @@ get_taxonomies <- function(spp_list, query_field = "scientific_name",
 #' # Pull synonyms
 #' synonyms <- get_synonyms(spp_data)
 get_synonyms <- function(spp_list) {
-
-
   t_ids = unique(spp_list$taxon_id)
-
-  # syns = lapply(t_ids, function(x){
-  #   rgbif::name_usage(key = x, data = "synonyms")$data
-  # }) |>
-  #   dplyr::bind_rows() |>
-  #   dplyr::mutate(taxon_id = acceptedKey) |>
-  #   tibble::tibble()
-  
   syn_dat = lapply(t_ids[!is.na(t_ids)], function(t_id){
     # t_id = taxon_ids[1]
     tryCatch({
@@ -176,6 +218,14 @@ get_synonyms <- function(spp_list) {
     dplyr::select(dplyr::any_of(c("taxon_id", taxonomy_vars))) |> 
     dplyr::arrange(kingdom, phylum, class, order, family, genus, species) |> 
     suppressMessages() |> suppressWarnings()
+  
+  #-- Archive
+  # syns = lapply(t_ids, function(x){
+  #   rgbif::name_usage(key = x, data = "synonyms")$data
+  # }) |>
+  #   dplyr::bind_rows() |>
+  #   dplyr::mutate(taxon_id = acceptedKey) |>
+  #   tibble::tibble()
   
   return(syn_dat)
 }

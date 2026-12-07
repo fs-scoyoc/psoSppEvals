@@ -23,10 +23,10 @@ A \code{\link[tibble:tibble]{tibble::tibble()}}
 }
 \description{
 This function adds taxonomy information from GBIF to any data frame that has
-valid scientific names and returns a tibble. The \code{taxon_id} variable is
-the GBIF taxon ID for the given scientific name that is linked to
-synonyms and the full taxonomy from the GBIF backbone taxonomies
-database.
+valid scientific names. If a \code{taxon_id} variable is not present, this
+function pull the GBIF taxon ID for a given scientific name from the GBIF
+backbone taxonomies database, then pulls the taxonomic hierarchies for
+each species.
 }
 \examples{
 library(psoSppEvals)
@@ -38,8 +38,10 @@ data(sp_list_ex)
 spp_tax1 <- get_taxonomies(sp_list_ex, query_field = "scientific_name")
 
 # Pull taxonomies using taxon ID
-spp_tax2 <- get_taxonomies(spp_tax1[, 1:3], query_field = "taxon_id")
+spp_list <- get_taxon_ids(sp_list_ex)
+spp_tax2 <- get_taxonomies(spp_list, query_field = "taxon_id")
 }
 \seealso{
-\code{\link[=correct_taxon_ids]{correct_taxon_ids()}}
+\code{\link[=get_taxon_ids]{get_taxon_ids()}}, \code{\link[taxize:classification]{taxize::classification()}},
+\code{\link[taxize:gbif_name_usage]{taxize::gbif_name_usage()}}, \code{\link[=correct_taxon_ids]{correct_taxon_ids()}}
 }

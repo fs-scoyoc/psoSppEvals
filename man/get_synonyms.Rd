@@ -7,7 +7,7 @@
 get_synonyms(spp_list)
 }
 \arguments{
-\item{spp_list}{Species list with taxon ID's from \code{get_taxonomies()}.}
+\item{spp_list}{Species list with taxon ID's from \code{get_taxon_ids()}.}
 }
 \value{
 A \code{\link[tibble:tibble]{tibble::tibble()}}
@@ -25,4 +25,7 @@ spp_data <- sp_list_ex |> get_taxonomies('scientific_name')
 
 # Pull synonyms
 synonyms <- get_synonyms(spp_data)
+}
+\seealso{
+\code{\link[=get_taxon_ids]{get_taxon_ids()}}, \code{\link[rgbif:name_usage]{rgbif::name_usage()}}
 }
