@@ -88,6 +88,8 @@ remotes::install_github("fs-scoyoc/psoSppEvals")
 
 -   `extract_landfire_evt`: Extract LANDFIRE EVT data to points.
 
+-   `extract_request_date_time()`: Extract date and time of GBIF request from GBIF download key.
+
 -   `get_basemap_data`: Build base map data for automated reports.
 
 -   `get_bc_regions`: Clip Birds of Conservation Regions to a polygon.

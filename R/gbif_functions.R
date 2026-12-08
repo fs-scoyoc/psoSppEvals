@@ -3,6 +3,7 @@
 # -   get_gbif_occ_data()
 # -   build_gbif_spatial_data()
 # -   build_gbif_spp()
+# -   extract_request_date_time()
 # -   wkt_string()
 # -   gbif_spatial()
 
@@ -392,6 +393,38 @@ build_gbif_spp <- function(gbif_data, locale = TRUE, correct = FALSE){
   if(correct) dat = psoSppEvals::correct_taxon_ids(dat) 
 
   return(dat)
+}
+
+
+#' Extract date and time of GBIF request from GBIF download key
+#' 
+#' This function extracts the date and time of a GBIF request from the download 
+#'     key and returns it as a POSIXct object.
+#'
+#' @param key A character string of the GBIF download key.
+#'
+#' @returns A [as.POSIXct()] object.
+#' @seealso [as.POSIXct()], [strptime()]
+#' 
+#' @export
+#'
+#' @examples
+#' library(psoSppEvals)
+#' 
+#' gbif_key <- "0028460-261118162104854"
+#' extract_request_date_time(gbif_key)
+extract_request_date_time <- function(key){
+  date_stamp <- stringr::str_split(key, "-")[[1]][2]
+  dt <- paste(paste0("20", substr(date_stamp, 1, 2)), substr(date_stamp, 3, 4),
+              substr(date_stamp, 5, 6), sep = "-")
+  tm <- paste(substr(date_stamp, 7, 8), 
+              paste(substr(date_stamp, 9, 10), 
+                    substr(date_stamp, 11, nchar(date_stamp)), sep = "."), 
+              sep = ":")
+  date_time <- strptime(paste(dt, tm, sep = " "), format = "%Y-%m-%d %H:%M", 
+                        tz = "UTC") |> 
+    as.POSIXct(format = "%m/%d/%Y %H:%M", tz = "UTC")
+  return(date_time)
 }
 
 
