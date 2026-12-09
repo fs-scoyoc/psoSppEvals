@@ -114,8 +114,8 @@ get_taxon_ids <- function(spp_list, query_field = "scientific_name",
 get_taxonomies <- function(spp_list, query_field = "scientific_name", 
                            correct = TRUE) {
 
-  spp_list = psoSppEvals::sp_list_ex
-  query_field = 'scientific_name'; correct = TRUE
+  # spp_list = psoSppEvals::sp_list_ex
+  # query_field = 'scientific_name'; correct = TRUE
   # spp_list = spp_tax1[, 1:3]; query_field = 'taxon_id'; correct = TRUE
   
   var_order = c("taxon_id", taxonomy_vars)
