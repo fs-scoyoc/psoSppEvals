@@ -114,20 +114,21 @@ get_taxon_ids <- function(spp_list, query_field = "scientific_name",
 get_taxonomies <- function(spp_list, query_field = "scientific_name", 
                            correct = TRUE) {
 
-  # spp_list = psoSppEvals::sp_list_ex
-  # query_field = 'scientific_name'; correct = TRUE
+  spp_list = psoSppEvals::sp_list_ex
+  query_field = 'scientific_name'; correct = TRUE
   # spp_list = spp_tax1[, 1:3]; query_field = 'taxon_id'; correct = TRUE
   
   var_order = c("taxon_id", taxonomy_vars)
   
   if (query_field == 'taxon_id') {
     sp_l = spp_list
-    taxon_ids = unique(spp_list$taxon_id)
+    taxon_ids = unique(sp_l$taxon_id)[!is.na(unique(sp_l$taxon_id))]
   } else {
     message("Assigning taxon IDs")
-    sp_l = get_taxon_ids(spp_list = spp_list, query_field = query_field, 
-                             correct = correct)
-    taxon_ids = unique(sp_l$taxon_id)
+    sp_l = psoSppEvals::get_taxon_ids(spp_list = spp_list, 
+                                      query_field = query_field,
+                                      correct = correct)
+    taxon_ids = unique(sp_l$taxon_id)[!is.na(unique(sp_l$taxon_id))]
   }
   
   #-- Build taxonomic heirarchy data set

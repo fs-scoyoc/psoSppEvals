@@ -45,7 +45,7 @@ name_corrections = tibble::tibble(
     "Tall Fescue", "Colorado River Cutthroat Trout", 
     "Bonneville Cutthroat Trout", "Trinity Lewisia", 
     "Lange’s Metalmark Butterfly", "Western River Lamprey", 
-    "Pacific Brook Lamprey", "Western Brook Lamprey"
+    "Pacific Brook Lamprey", "Western Brook Lamprey", "Davenport’s Metalmark"
     ),
   # Names throwing taxon ID errors
   errored_name = c(
@@ -58,7 +58,8 @@ name_corrections = tibble::tibble(
     "Prenanthes racemose", "Schedonorus arundinaceus", 
     "Oncorhynchus virginalis pleuriticus", "Oncorhynchus virginalis utah", 
     "Lewisia taylorii", "Apodemia mormo langei", "Occidentis ayresii", 
-    "Occidentis pacifica", "Occidentis richardsoni"
+    "Occidentis pacifica", "Occidentis richardsoni", 
+    "Apodemia virgulti davenporti"
     ), 
   # Corrected scientific names
   corrected_name = c(
@@ -70,7 +71,8 @@ name_corrections = tibble::tibble(
     "Oenothera cespitosa", "Sabulina nuttallii", "Nabalus racemosus", 
     "Lolium arundinaceum", "Oncorhynchus clarkii pleuriticus", 
     "Oncorhynchus clarkii utah", "Lewisia taylorii", "Apodemia mormo langei", 
-    "Lampetra ayresi", "Lampetra pacifica", "Lampetra richardsoni"
+    "Lampetra ayresi", "Lampetra pacifica", "Lampetra richardsoni", 
+    "Apodemia virgulti davenporti"
     )
   ) |> 
   # Pull taxon IDs from GBIF
@@ -83,10 +85,12 @@ name_corrections = tibble::tibble(
     taxon_id = ifelse(errored_name == "Lepidostoma apache", 125954696, taxon_id),
     taxon_id = ifelse(errored_name == "Calicium tigillare", 7682261, taxon_id),
     taxon_id = ifelse(errored_name == "Lewisia taylorii", 295883556, taxon_id),
-    taxon_id = ifelse(errored_name == "Apodemia mormo langei", "BK3PZ", taxon_id)
+    taxon_id = ifelse(errored_name == "Apodemia mormo langei", 1934354, taxon_id),
+    taxon_id = ifelse(errored_name == "Apodemia virgulti davenporti", 4299041, taxon_id)
   ) |> 
-  dplyr::arrange(# kingdom, phylum, class, order, family, genus, species,
-                 corrected_name)
+  psoSppEvals::get_taxonomies("taxon_id") |> 
+  dplyr::arrange(kingdom, phylum, class, order, family, genus, species,
+                 subspecies)
 
 
 # manual corrections ----
@@ -96,14 +100,15 @@ manual_corrections <- tibble::tibble(
   # Common names
   common_name = c(
     "Vargo's Furcula", "a lepidostomatid caddisfly", "Pin Lichen", 
-    "Trinity Lewisia", "Lange’s Metalmark Butterfly"
+    "Trinity Lewisia", "Lange’s Metalmark Butterfly", "Davenport’s Metalmark"
     ),
   # Names throwing taxon ID errors
   scientific_name = c(
     "Furcula vargoi", "Lepidostoma apache", "Calicium tigillare", 
-    "Lewisia taylorii", "Apodemia mormo langei"), 
+    "Lewisia taylorii", "Apodemia mormo langei", "Apodemia virgulti davenporti"
+    ), 
   # Taxon ID's
-  taxon_id = c(10047243, 125954696, 7682261, 295883556, "BK3PZ")
+  taxon_id = c(10047243, 125954696, 7682261, 295883556, 1934354, 4299041)
   ) |> 
   dplyr::arrange(scientific_name)
 
