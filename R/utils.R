@@ -34,10 +34,10 @@ utils::globalVariables(
 
 
 # GBIF variables
-std_vars <- c("source", "taxon_id", "gbif_taxonID")
-name_vars <- c("vernacular_name", "vernacularName", "canonical_name", 
-               "canonicalName", "authorship", "taxon_rank", "taxonRank", "rank", 
-               "duplicated_taxon", "synonyms")
+std_vars <- c("source", "taxon_id", "gbif_taxonID", "gbifID")
+name_vars <- c("scientific_name", "vernacular_name", "vernacularName", 
+               "canonical_name", "canonicalName", "authorship", "taxon_rank", 
+               "taxonRank", "rank", "duplicated_taxon", "synonyms")
 tax_heir_vars <- c("kingdom", "phylum", "class", "order", "family", "genus", 
                    "species", "specificEpithet", "infraspecificEpithet")
 taxonomy_vars <- c(name_vars, tax_heir_vars, "subspecies", "variety", "form")
@@ -47,10 +47,11 @@ record_vars <- c("gbifID", "occurrenceID", "eventDate", "parsed_date",
 dataset_vars <- c("basisOfRecord", "publisher", "institutionID", 
                   "institutionCode", "collectionCode", "datasetName", 
                   "gbif_occ_url")
-extra_locality_vars <- c("countryCode", "stateProvince", "county", "locality", 
-                         "verticalDatum","georeferencedBy", "georeferencedDate", 
-                         "georeferenceProtocol", "georeferenceSources", 
-                         "georeferenceRemarks")
+locality_vars <- c("countryCode", "stateProvince", "county", "locality",
+                   "verticalDatum","georeferencedBy", "georeferencedDate",
+                   "georeferenceProtocol", "georeferenceSources",
+                   "georeferenceRemarks")
+gbif_vars <- c(std_vars, taxonomy_vars, record_vars, dataset_vars)
 
 
 clean_spp_name <- function(spp_field){
